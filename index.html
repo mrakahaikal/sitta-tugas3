@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="id">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>SITTA V3 - Tugas 3</title>
+
+        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+        <style type="text/tailwindcss">
+           @theme {
+                --color-ut-blue: #0a4595;
+                --color-ut-yellow: #ffde00;
+            }
+        </style>
+        <style>
+            [v-cloak] {
+                display: none;
+            }
+            .fade-enter-active,
+            .fade-leave-active {
+                transition: opacity 0.3s;
+            }
+            .fade-enter,
+            .fade-leave-to {
+                opacity: 0;
+            }
+        </style>
+    </head>
+    <body class="bg-gray-50 text-gray-800">
+        <div id="app" v-cloak class="min-h-screen flex flex-col">
+            <!-- ========== HEADER ========== -->
+            <header
+                class="sticky top-0 inset-x-0 bg-white border-b border-gray-200 flex flex-wrap md:justify-start md:flex-nowrap z-50 w-full"
+            >
+                <nav
+                    class="relative max-w-[85rem] w-full mx-auto md:flex md:items-center md:justify-between md:gap-3 px-4 sm:px-6 lg:px-8 py-2"
+                >
+                    <!-- Logo w/ Collapse Button -->
+                    <div class="flex items-center justify-between">
+                        <!-- Logo -->
+                        <a
+                            class="flex flex-row items-center rounded-md text-xl inline-block font-semibold focus:outline-hidden focus:opacity-80"
+                            href="/"
+                            aria-label="Preline"
+                        >
+                            <img src="assets/images/logo/logo_ut.png" class="h-10" alt="Logo UT" />
+                            <h1>SITTA</h1>
+                        </a>
+                        <!-- End Logo -->
+                    </div>
+
+                    <!-- Collapse -->
+                    <div
+                        id="hs-header-scrollspy"
+                        class="hs-collapse hidden overflow-hidden transition-all duration-300 basis-full grow md:block"
+                        aria-labelledby="hs-header-scrollspy-collapse"
+                    >
+                        <div
+                            class="overflow-hidden overflow-y-auto max-h-[75vh] [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-gray-100 [&::-webkit-scrollbar-thumb]:bg-gray-300"
+                        >
+                            <div
+                                class="py-2 md:py-0 [--scrollspy-offset:220] font-medium md:[--scrollspy-offset:70] flex flex-col md:flex-row md:items-center md:justify-end gap-0.5 md:gap-1"
+                            >
+                                <button
+                                    type="button"
+                                    :class="tab === 'stok' ? 'bg-ut-blue text-white hover:bg-ut-blue/80 hover:text-ut-yellow' : 'text-gray-600 hover:bg-gray-100'"
+                                    class="p-2 flex items-center text-sm text-gray-800 hover:bg-gray-100 rounded-lg focus:outline-hidden hs-scrollspy-active:bg-gray-100 active"
+                                    @click="tab = 'stok'"
+                                >
+                                    Stok Bahan Ajar
+                                </button>
+
+                                <button
+                                    type="button"
+                                    :class="tab === 'tracking' ? 'bg-ut-blue text-white hover:bg-ut-blue/80 hover:text-ut-yellow' : 'text-gray-600 hover:bg-gray-100'"
+                                    @click="tab = 'tracking'"
+                                    class="p-2 flex items-center text-sm text-gray-800 hover:bg-gray-100 rounded-lg focus:outline-hidden hs-scrollspy-active:bg-gray-100"
+                                >
+                                    Tracking DO
+                                </button>
+                                <button
+                                    type="button"
+                                    :class="tab === 'order' ? 'bg-ut-blue text-white hover:bg-ut-blue/80 hover:text-ut-yellow' : 'text-gray-600 hover:bg-gray-100'"
+                                    class="p-2 flex items-center text-sm text-gray-800 hover:bg-gray-100 rounded-lg focus:outline-hidden hs-scrollspy-active:bg-gray-100"
+                                    @click="tab = 'order'"
+                                >
+                                    Pemesanan
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- End Collapse -->
+                </nav>
+            </header>
+            <!-- ========== END HEADER ========== -->
+
+            <!-- ========== MAIN CONTENT ========== -->
+            <main id="content">
+                <div id="scrollspy">
+                    <div id="landing" class="min-h-svh max-w-[85rem] mx-auto py-10 px-4 sm:px-6 lg:px-8">
+                        <transition name="fade" mode="out-in">
+                            <section v-if="tab === 'stok'" key="stok">
+                                <ba-stock-table
+                                    :items="state.stok"
+                                    :upbjj-list="state.upbjjList"
+                                    :kategori-list="state.kategoriList"
+                                ></ba-stock-table>
+                            </section>
+
+                            <section v-if="tab === 'tracking'" key="tracking">
+                                <do-tracking
+                                    :items="state.tracking"
+                                    :paket-list="state.paket"
+                                    :pengiriman-list="state.pengirimanList"
+                                ></do-tracking>
+                            </section>
+
+                            <section v-if="tab === 'order'" key="order">
+                                <order-form :paket="state.paket" :ekspedisi="state.pengirimanList"></order-form>
+                            </section>
+                        </transition>
+                    </div>
+                </div>
+            </main>
+            <!-- ========== END MAIN CONTENT ========== -->
+
+            <footer class="bg-ut-blue text-white py-4 text-center text-sm">
+                &copy; 2025 Muhammad Raka Haikal (048836743) - Tugas Praktik 3
+            </footer>
+        </div>
+
+        <template id="tpl-stock">
+            <div class="space-y-6">
+                <div
+                    class="bg-white p-4 rounded-lg shadow space-y-4 md:space-y-0 md:flex md:items-end md:justify-between gap-4"
+                >
+                    <div class="flex flex-col md:flex-row gap-4 w-full md:w-3/4">
+                        <div class="w-full md:w-1/3">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Filter UPBJJ</label>
+                            <select
+                                v-model="filter.upbjj"
+                                class="w-full border-gray-300 rounded-md shadow-sm border p-2 focus:ring-ut-blue focus:border-ut-blue"
+                            >
+                                <option value="">Semua UPBJJ</option>
+                                <option v-for="u in upbjjList" :key="u" :value="u">{{ u }}</option>
+                            </select>
+                        </div>
+
+                        <div class="w-full md:w-1/3">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Kategori</label>
+                            <select
+                                v-model="filter.kategori"
+                                class="w-full border-gray-300 rounded-md shadow-sm border p-2 focus:ring-ut-blue focus:border-ut-blue"
+                            >
+                                <option value="">Semua Kategori</option>
+                                <option v-for="k in kategoriList" :key="k" :value="k">{{ k }}</option>
+                            </select>
+                        </div>
+
+                        <div class="w-full md:w-1/3">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Cari Judul/Kode</label>
+                            <input
+                                v-model="filter.search"
+                                type="text"
+                                placeholder="Ketik judul..."
+                                class="py-2.5 sm:py-3 px-4 block w-full border-gray-200 rounded-lg sm:text-sm focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none"
+                            />
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button
+                            @click="showForm = true; formMode = 'create'; resetForm()"
+                            class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 flex items-center gap-1 shadow"
+                        >
+                            <span>+</span>
+                            Baru
+                        </button>
+                    </div>
+                </div>
+
+                <div v-if="restockNeededCount > 0" class="bg-orange-50 border-l-4 border-orange-500 p-4">
+                    <div class="flex">
+                        <div class="flex-shrink-0">⚠️</div>
+                        <div class="ml-3">
+                            <p class="text-sm text-orange-700">
+                                Ada
+                                <span class="font-bold">{{ restockNeededCount }}</span>
+                                item yang stoknya menipis atau kosong.
+                                <label class="inline-flex items-center ml-2 cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        v-model="filter.onlyRestock"
+                                        class="form-checkbox text-orange-600"
+                                    />
+                                    <span class="ml-1 text-xs underline">Lihat item prioritas</span>
+                                </label>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th
+                                        @click="sortBy('kode')"
+                                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
+                                    >
+                                        Kode/Mapel ↕
+                                    </th>
+                                    <th
+                                        class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                    >
+                                        Kategori/UPBJJ
+                                    </th>
+                                    <th
+                                        @click="sortBy('harga')"
+                                        class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
+                                    >
+                                        Harga (Rp) ↕
+                                    </th>
+                                    <th
+                                        @click="sortBy('qty')"
+                                        class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
+                                    >
+                                        Stok ↕
+                                    </th>
+                                    <th
+                                        class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                    >
+                                        Status
+                                    </th>
+                                    <th
+                                        class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider"
+                                    >
+                                        Aksi
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                <tr
+                                    v-for="(item, index) in filteredItems"
+                                    :key="item.kode"
+                                    class="hover:bg-gray-50 transition"
+                                >
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm font-bold text-gray-900">{{ item.kode }}</div>
+                                        <div class="text-sm text-gray-500">{{ item.judul }}</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span
+                                            class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800"
+                                        >
+                                            {{ item.kategori }}
+                                        </span>
+                                        <div class="text-xs text-gray-500 mt-1">
+                                            📍 {{ item.upbjj }} ({{ item.lokasiRak }})
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm text-gray-900">
+                                        {{ item.harga | currency }}
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center">
+                                        <app-tooltip :content="item.qty">
+                                            <status-badge :qty="item.qty" :safety="item.safety"></status-badge>
+                                        </app-tooltip>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center relative group">
+                                        <app-tooltip :content="item.catatanHTML">
+                                            <span
+                                                :class="statusBadgeClass(item)"
+                                                class="px-2 py-1 text-xs font-bold rounded cursor-help"
+                                            >
+                                                {{ statusText(item) }}
+                                            </span>
+                                        </app-tooltip>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-center text-sm font-medium">
+                                        <button
+                                            @click="editItem(item)"
+                                            class="text-indigo-600 hover:text-indigo-900 mr-3"
+                                        >
+                                            Edit
+                                        </button>
+                                        <button @click="confirmDelete(item)" class="text-red-600 hover:text-red-900">
+                                            Hapus
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr v-if="filteredItems.length === 0">
+                                    <td colspan="6" class="px-6 py-10 text-center text-gray-500 italic">
+                                        Tidak ada data stok yang cocok dengan filter.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div
+                    v-if="showForm"
+                    class="fixed inset-0 z-50 overflow-y-auto"
+                    aria-labelledby="modal-title"
+                    role="dialog"
+                    aria-modal="true"
+                >
+                    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+                        <div
+                            class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"
+                            @click="showForm = false"
+                        ></div>
+                        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">
+                            &#8203;
+                        </span>
+
+                        <div
+                            class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg w-full"
+                        >
+                            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                                <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">
+                                    {{ formMode === 'create' ? 'Tambah Bahan Ajar' : "Edit Bahan Ajar" }}
+                                </h3>
+
+                                <div class="grid grid-cols-1 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700">Kode</label>
+                                        <input
+                                            v-model="formData.kode"
+                                            :disabled="formMode === 'edit'"
+                                            type="text"
+                                            class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700">Judul Mata Kuliah</label>
+                                        <input
+                                            v-model="formData.judul"
+                                            @keyup.enter="saveData"
+                                            type="text"
+                                            class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+                                        />
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700">Stok (Qty)</label>
+                                            <input
+                                                v-model.number="formData.qty"
+                                                type="number"
+                                                class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700">Safety Stock</label>
+                                            <input
+                                                v-model.number="formData.safety"
+                                                type="number"
+                                                class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700">UPBJJ</label>
+                                        <select
+                                            v-model="formData.upbjj"
+                                            class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+                                        >
+                                            <option v-for="u in upbjjList" :value="u">{{ u }}</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                                <button
+                                    @click="saveData"
+                                    type="button"
+                                    class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 sm:ml-3 sm:w-auto sm:text-sm"
+                                >
+                                    Simpan (Enter)
+                                </button>
+                                <button
+                                    @click="showForm = false"
+                                    type="button"
+                                    class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
+                                >
+                                    Batal
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <template id="tpl-tracking">
+            <div class="space-y-6">
+                <div class="bg-white p-6 rounded-lg shadow">
+                    <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                        <div class="w-full md:w-2/3">
+                            <h2 class="text-lg font-bold text-gray-800 mb-2">Lacak Status Pengiriman</h2>
+                            <div class="relative">
+                                <input
+                                    v-model="searchQuery"
+                                    @keyup.enter="performSearch"
+                                    @keyup.esc="clearSearch"
+                                    type="text"
+                                    class="w-full border-gray-300 rounded-md shadow-sm border p-3 pl-10 focus:ring-ut-blue focus:border-ut-blue"
+                                    placeholder="Masukkan Nomor DO atau NIM, lalu tekan Enter..."
+                                />
+                                <span class="absolute left-3 top-3 text-gray-400">🔍</span>
+                                <p class="text-xs text-gray-500 mt-1">
+                                    Tekan
+                                    <kbd class="bg-gray-100 px-1 rounded border">Enter</kbd>
+                                    untuk cari,
+                                    <kbd class="bg-gray-100 px-1 rounded border">Esc</kbd>
+                                    untuk reset.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="w-full md:w-1/3 text-right">
+                            <button
+                                @click="openForm"
+                                class="bg-ut-blue text-white px-4 py-2 rounded shadow hover:bg-blue-700 transition"
+                            >
+                                + Input DO Baru
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-if="searchResult" class="bg-white rounded-lg shadow overflow-hidden">
+                    <div class="bg-blue-50 px-6 py-4 border-b border-blue-100 flex justify-between items-center">
+                        <div>
+                            <h3 class="text-xl font-bold text-blue-800">{{ searchResult.noDO }}</h3>
+                            <p class="text-sm text-blue-600">
+                                NIM: {{ searchResult.data.nim }} | {{ searchResult.data.nama }}
+                            </p>
+                        </div>
+                        <div class="text-right">
+                            <span class="px-3 py-1 bg-blue-600 text-white rounded-full text-sm font-bold shadow-sm">
+                                {{ searchResult.data.status }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="space-y-3">
+                            <h4 class="font-bold text-gray-700 border-b pb-2">Informasi Paket</h4>
+                            <p>
+                                <span class="text-gray-500 w-24 inline-block">Ekspedisi:</span>
+                                {{ searchResult.data.ekspedisi }}
+                            </p>
+                            <p>
+                                <span class="text-gray-500 w-24 inline-block">Paket:</span>
+                                {{ searchResult.data.paket }}
+                            </p>
+                            <p>
+                                <span class="text-gray-500 w-24 inline-block">Tgl Kirim:</span>
+                                {{ searchResult.data.tanggalKirim | date }}
+                            </p>
+                            <p>
+                                <span class="text-gray-500 w-24 inline-block">Total:</span>
+                                <span class="font-bold text-green-600">{{ searchResult.data.total | currency }}</span>
+                            </p>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-center border-b pb-2 mb-4">
+                                <h4 class="font-bold text-gray-700">Riwayat Perjalanan</h4>
+                                <button
+                                    @click="showTrackingForm = true"
+                                    class="text-xs bg-gray-100 hover:bg-gray-200 px-2 py-1 rounded text-gray-600"
+                                >
+                                    + Update Lokasi
+                                </button>
+                            </div>
+
+                            <div class="relative border-l-2 border-gray-200 ml-3 space-y-6">
+                                <div
+                                    v-for="(log, idx) in searchResult.data.perjalanan"
+                                    :key="idx"
+                                    class="relative pl-6"
+                                >
+                                    <span
+                                        class="absolute -left-2 top-0 bg-ut-blue h-4 w-4 rounded-full border-2 border-white ring-2 ring-blue-100"
+                                    ></span>
+                                    <p class="text-sm text-gray-500">{{ log.waktu }}</p>
+                                    <p class="font-medium text-gray-800">{{ log.keterangan }}</p>
+                                </div>
+                            </div>
+
+                            <div v-if="showTrackingForm" class="mt-4 p-3 bg-gray-50 rounded border animate-pulse">
+                                <input
+                                    v-model="newTrackingLog"
+                                    type="text"
+                                    placeholder="Keterangan (mis: Tiba di Gudang JNE)"
+                                    class="w-full p-2 border rounded text-sm mb-2"
+                                />
+                                <div class="flex gap-2">
+                                    <button
+                                        @click="saveTrackingLog"
+                                        class="bg-green-600 text-white px-3 py-1 rounded text-xs"
+                                    >
+                                        Simpan
+                                    </button>
+                                    <button
+                                        @click="showTrackingForm = false"
+                                        class="text-gray-500 px-3 py-1 rounded text-xs"
+                                    >
+                                        Batal
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-else-if="hasSearched" class="text-center py-10 bg-white rounded-lg shadow">
+                    <p class="text-red-500">Data dengan DO/NIM "{{ searchQuery }}" tidak ditemukan.</p>
+                </div>
+                <div v-else class="text-center py-10 text-gray-400 bg-gray-50 rounded-lg border-2 border-dashed">
+                    <p>Silakan masukkan Nomor DO atau NIM untuk melacak.</p>
+                </div>
+
+                <div v-if="showForm" class="fixed inset-0 z-50 overflow-y-auto">
+                    <div class="flex items-center justify-center min-h-screen px-4">
+                        <div class="fixed inset-0 bg-gray-500 bg-opacity-75" @click="showForm = false"></div>
+
+                        <div
+                            class="bg-white rounded-lg overflow-hidden shadow-xl transform transition-all sm:max-w-2xl w-full z-10"
+                        >
+                            <div class="bg-gray-100 px-4 py-3 border-b">
+                                <h3 class="text-lg font-medium text-gray-900">Input Delivery Order Baru</h3>
+                            </div>
+                            <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="space-y-3">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700">Nomor DO (Auto)</label>
+                                        <input
+                                            v-model="formData.noDO"
+                                            disabled
+                                            type="text"
+                                            class="py-2.5 sm:py-3 px-4 block w-full border-gray-200 rounded-lg sm:text-sm focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700">NIM</label>
+                                        <input
+                                            v-model="formData.nim"
+                                            type="text"
+                                            class="py-2.5 sm:py-3 px-4 block w-full border-gray-200 rounded-lg sm:text-sm focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700">Nama Mahasiswa</label>
+                                        <input
+                                            v-model="formData.nama"
+                                            type="text"
+                                            class="mt-1 block w-full border border-gray-300 rounded-md p-2"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700">Ekspedisi</label>
+                                        <select
+                                            v-model="formData.ekspedisi"
+                                            class="mt-1 block w-full border border-gray-300 rounded-md p-2"
+                                        >
+                                            <option v-for="e in pengirimanList" :value="e.kode">{{ e.nama }}</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="space-y-3">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700">Paket Bahan Ajar</label>
+                                        <select
+                                            v-model="selectedPaketKode"
+                                            class="mt-1 block w-full border border-gray-300 rounded-md p-2"
+                                        >
+                                            <option value="">-- Pilih Paket --</option>
+                                            <option v-for="p in paketList" :value="p.kode">
+                                                {{ p.kode }} - {{ p.nama }}
+                                            </option>
+                                        </select>
+
+                                        <div
+                                            v-if="selectedPaketDetail"
+                                            class="mt-2 p-2 bg-yellow-50 text-xs text-yellow-800 rounded border border-yellow-200"
+                                        >
+                                            <p class="font-bold">Isi Paket:</p>
+                                            <ul class="list-disc ml-4">
+                                                <li v-for="isi in selectedPaketDetail.isi">{{ isi }}</li>
+                                            </ul>
+                                            <p class="mt-1 font-bold">
+                                                Harga: {{ selectedPaketDetail.harga | currency }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700">Tanggal Kirim</label>
+                                        <input
+                                            v-model="formData.tanggalKirim"
+                                            type="date"
+                                            class="mt-1 block w-full border border-gray-300 rounded-md p-2"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                                <button
+                                    @click="saveNewDO"
+                                    class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 sm:ml-3 sm:w-auto sm:text-sm"
+                                >
+                                    Simpan DO
+                                </button>
+                                <button
+                                    @click="showForm = false"
+                                    class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
+                                >
+                                    Batal
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <template id="tpl-order">
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-white shadow rounded-lg overflow-hidden">
+                    <div class="bg-blue-600 px-6 py-4">
+                        <h2 class="text-xl font-bold text-white">Formulir Pemesanan Bahan Ajar</h2>
+                    </div>
+
+                    <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Nama Pemesan</label>
+                                <input
+                                    v-model="form.nama"
+                                    type="text"
+                                    class="mt-1 block w-full border border-gray-300 rounded p-2"
+                                />
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Alamat Lengkap</label>
+                                <textarea
+                                    v-model="form.alamat"
+                                    rows="3"
+                                    class="mt-1 block w-full border border-gray-300 rounded p-2"
+                                ></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Pilih Paket</label>
+                                <select
+                                    v-model="form.paketKode"
+                                    class="mt-1 block w-full border border-gray-300 rounded p-2"
+                                >
+                                    <option value="">-- Pilih Paket --</option>
+                                    <option v-for="p in paket" :value="p.kode">
+                                        {{ p.nama }} - {{ p.harga | currency }}
+                                    </option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Pilih Ekspedisi</label>
+                                <select
+                                    v-model="form.ekspedisiKode"
+                                    class="mt-1 block w-full border border-gray-300 rounded p-2"
+                                >
+                                    <option value="">-- Pilih Ekspedisi --</option>
+                                    <option v-for="e in ekspedisi" :value="e.kode">{{ e.nama }}</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="bg-gray-50 p-4 rounded border border-gray-200 h-fit">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">Ringkasan Pesanan</h3>
+
+                            <div v-if="selectedPaket" class="space-y-2 text-sm mb-4">
+                                <p class="flex justify-between">
+                                    <span>{{ selectedPaket.nama }}</span>
+                                    <span class="font-bold">{{ selectedPaket.harga | currency }}</span>
+                                </p>
+                                <ul class="list-disc ml-5 text-gray-500 text-xs">
+                                    <li v-for="isi in selectedPaket.isi">{{ isi }}</li>
+                                </ul>
+                            </div>
+
+                            <div v-if="selectedEkspedisi" class="space-y-2 text-sm mb-4 border-t pt-2">
+                                <p class="flex justify-between">
+                                    <span>Ongkos Kirim ({{ selectedEkspedisi.kode }})</span>
+                                    <span class="font-bold">Rp 15.000</span>
+                                </p>
+                            </div>
+
+                            <div class="border-t border-gray-300 pt-4 mt-4">
+                                <p class="flex justify-between text-lg font-bold text-blue-800">
+                                    <span>Total</span>
+                                    <span>{{ grandTotal | currency }}</span>
+                                </p>
+                            </div>
+
+                            <button
+                                @click="submitOrder"
+                                class="w-full mt-6 bg-green-600 text-white font-bold py-3 rounded shadow hover:bg-green-700 transition"
+                            >
+                                Buat Pesanan Sekarang
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <app-modal v-if="showSuccessModal" title="Pesanan Berhasil!" @close="resetForm">
+                    <div class="text-center py-4">
+                        <div class="text-5xl mb-4">🎉</div>
+                        <p class="text-gray-600">
+                            Terima kasih,
+                            <b>{{ form.nama }}</b>
+                            .
+                        </p>
+                        <p class="text-gray-600">
+                            Pesanan paket
+                            <b>{{ selectedPaket?.nama }}</b>
+                            sedang diproses.
+                        </p>
+                    </div>
+                    <template v-slot:footer>
+                        <button @click="resetForm" class="w-full bg-blue-600 text-white py-2 rounded">
+                            OK, Pesan Lagi
+                        </button>
+                    </template>
+                </app-modal>
+            </div>
+        </template>
+
+        <template id="tpl-badge">
+            <span :class="badgeClass" class="px-2 py-1 text-xs font-bold rounded cursor-help">{{ label }}</span>
+        </template>
+
+        <template id="tpl-modal">
+            <div class="fixed inset-0 z-50 overflow-y-auto" role="dialog">
+                <div class="flex items-center justify-center min-h-screen px-4 text-center">
+                    <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" @click="close"></div>
+
+                    <div
+                        class="inline-block bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:max-w-lg w-full z-10"
+                    >
+                        <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                            <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
+                                <h3 class="text-lg leading-6 font-medium text-gray-900" v-if="title">{{ title }}</h3>
+                                <div class="mt-2">
+                                    <slot></slot>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+                            <slot name="footer">
+                                <button
+                                    @click="close"
+                                    type="button"
+                                    class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
+                                >
+                                    Tutup
+                                </button>
+                            </slot>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <template id="tpl-tooltip">
+            <div
+                class="relative flex justify-center items-center"
+                @mouseenter="isVisible = true"
+                @mouseleave="isVisible = false"
+            >
+                <slot></slot>
+
+                <transition name="fade">
+                    <div
+                        v-if="isVisible && content"
+                        class="absolute bottom-full mb-2 w-auto bg-gray-900 text-white text-xs rounded p-2 z-50 text-center shadow-lg pointer-events-none"
+                    >
+                        <span v-html="content"></span>
+
+                        <div
+                            class="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-900"
+                        ></div>
+                    </div>
+                </transition>
+            </div>
+        </template>
+
+        <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+        <script src="js/services/api.js"></script>
+        <script src="js/utils/filters.js"></script>
+
+        <script src="js/components/status-badge.js"></script>
+        <script src="js/components/stock-table.js"></script>
+        <script src="js/components/do-tracking.js"></script>
+        <script src="js/components/order-form.js"></script>
+        <script src="js/components/app-modal.js"></script>
+        <script src="js/components/app-tooltip.js"></script>
+
+        <script src="js/app.js"></script>
+    </body>
+</html>
